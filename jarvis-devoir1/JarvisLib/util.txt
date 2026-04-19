@@ -1,0 +1,53 @@
+!mute
+
+#Fonction qui imprime la valeur d'un objet de type entier
+!{ num .
+	
+	!(num value)
+	!p
+	!c
+}
+!ref pint
+
+#Fonction qui imprime la valeur d'un objet de type booléen
+!{ tv .
+	
+	!(tv value)
+	!p
+	!c
+}
+!ref pbool
+
+
+!{.
+
+	!(x - !(x * 2))
+
+}
+!ref estTrue
+
+!{.
+	x
+}
+!ref estFalse
+
+!(ifelse new estTrue estFalse)
+!ref calcCondition
+
+!{ x .
+
+	!(x < 0)
+	!ref resultatTest
+
+	!(resultatTest value)
+	!ref truefalse
+
+	!(calcCondition truefalse)
+}
+!ref abs
+
+!unmute
+
+
+
+

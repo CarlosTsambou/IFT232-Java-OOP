@@ -1,0 +1,143 @@
+package labo7.ui;
+
+import java.awt.Dimension;
+import java.awt.event.ActionEvent;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
+
+import labo7.commands.CommandLog;
+import labo7.model.DocumentObserver;
+import labo7.model.EditableDocument;
+import labo7.ui.menu.EditorMenu;
+import labo7.ui.menu.EditorMenuItem;
+import labo7.commands.EditTextCommand;
+import labo7.commands.CommandLog;
+public class EditorTextArea extends JTextArea implements DocumentListener, DocumentObserver, MouseListener {
+
+	private static final long serialVersionUID = 1L;
+
+	private EditableDocument model;
+    private CommandLog commandLog;
+    
+
+	// Sourdine de modifications: Cette classe peut causer des modifications au
+	// mod�le, et doit �galement
+	// se mettre � jour lorsque le mod�le change. Un appel � model.setText
+	// causerait une boucle infinie.
+	private boolean mute = false;
+
+	public EditorTextArea(int rows, int cols, EditableDocument doc, CommandLog log) {
+        super(rows, cols);
+        this.model = doc;
+        this.commandLog = log;
+        model.attach(this);
+        getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { modifyDocument(e); }
+            @Override public void removeUpdate(DocumentEvent e) { modifyDocument(e); }
+            @Override public void changedUpdate(DocumentEvent e) {}
+        });
+    }
+	
+	// Ancien constructeur (à conserver pour compatibilité)
+    public EditorTextArea(int rows, int cols, EditableDocument doc) {
+        this(rows, cols, doc, null); // Appelle le nouveau constructeur avec log=null
+    }
+
+	@Override
+	public void setModel(EditableDocument doc) {
+		model = doc;
+		model.attach(this);
+	}
+
+	/*
+	 * Mises � jour du champ de texte interne du JTextArea. Lorsque cela se
+	 * produit, on doit mettre � jour le texte du mod�le.
+	 */
+	@Override
+	public void insertUpdate(DocumentEvent evt) {
+		modifyDocument(evt);
+	}
+
+	@Override
+	public void removeUpdate(DocumentEvent evt) {
+		modifyDocument(evt);
+	}
+
+	/*
+	 * M�thode invoqu�e lorsque le mod�le change. Le texte doit �tre mis � jour
+	 * dans la bo�te de texte selon le texte se trouvant dans le mod�le. Cause
+	 * un �v�nement insertUpdate. Pourrait causer une boucle infinie sans la
+	 * sourdine.
+	 */
+	@Override
+	public void update() {
+		if (!mute) {
+			mute = true;
+			setText(model.getText());
+			mute = false;
+		}
+	}
+
+	/*
+	 * Mises � jour du champ de texte interne du JTextArea. Lorsque cela se
+	 * produit, ont doit mettre � jour le texte du mod�le. Cette mise � jour
+	 * cause une notification chez (setText chez EditableDocument), ce qui
+	 * envoie un signal � tous les observateurs, dont l'instance actuelle.
+	 * Causerait des mises � jour en boucle sans la sourdine.
+	 */
+	private void modifyDocument(DocumentEvent evt) {
+        if (!mute && commandLog != null) { // Vérifie que commandLog existe
+            mute = true;
+            EditTextCommand cmd = new EditTextCommand(model, this, getText());
+            cmd.execute();
+            commandLog.add(cmd.clone());
+            mute = false;
+        }
+    }
+
+	/*
+	 * M�thode invoqu�e lorsqu'un bouton de la souris est rel�ch�.
+	 */
+
+	@SuppressWarnings("serial")
+	@Override
+	public void mouseReleased(MouseEvent evt) {
+	    if (evt.isPopupTrigger() || SwingUtilities.isRightMouseButton(evt)) {
+	        EditorMenu menu = new EditorMenu(model, this, commandLog); // Utilisez le bon constructeur
+	        menu.show(this, evt.getX(), evt.getY());
+	    }
+	}
+	@Override
+	public void changedUpdate(DocumentEvent evt) {
+		// jamais d�clench�
+	}
+
+	/*
+	 * Autres m�thodes de gestion de la souris. Ne causent aucun �v�nement dans
+	 * cette classe.
+	 */
+	
+	@Override
+	public void mouseClicked(MouseEvent evt) {
+
+	}
+
+	@Override
+	public void mouseEntered(MouseEvent arg0) {
+	}
+
+	@Override
+	public void mouseExited(MouseEvent arg0) {
+	}
+
+
+	@Override
+	public void mousePressed(MouseEvent evt) {
+		
+	}
+}

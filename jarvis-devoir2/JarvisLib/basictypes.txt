@@ -1,0 +1,49 @@
+
+!mute
+
+#HÉRITAGE: il manque la classe Object.
+# Vous devriez la définir ici.
+#de base de tous les objets...
+()
+["set" _operatorSetFunction]
+()
+!(Class new)
+!ref Object
+
+
+
+
+#MUTATEUR: c'est une fonctionnalité 
+#de base de tous les objets...
+
+
+
+
+
+
+
+#Classe servant à faire des conditions
+("true" "false")
+[]
+(Object)
+!(Class new)
+!ref ifelse
+
+#OPERATIONSPRIMITIVES
+#définition incomplète del a classe int.
+("value")
+["+" _integerAddPrimitive "-" _integerSubtractPrimitive "*" _integerMultiplyPrimitive "==" _integerEqualsPrimitive "<" _integerLessPrimitive ">" _integerSuperiorPrimitive ]
+(Object)
+!(Class new)
+!ref int
+
+#OPERATIONSPRIMITIVES
+#définition incomplète de la classe bool.
+("value")
+["||" _BoolOrPrimitive "&&" _BoolAndPrimitive "!" _BoolNotPrimitive]
+(Object)
+!(Class new)
+!ref bool
+
+
+
