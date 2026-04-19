@@ -137,8 +137,3 @@ java -cp .:junit-4.13.jar org.junit.runner.JUnitCore labo2.tests.TestVecteur
 
 ---
 
-## 👤 Auteur
-
-**Carlos Tsambou Jiofack**  
-Maîtrise en génie logiciel — Université de Sherbrooke  
-[github.com/CarlosTsambou](https://github.com/CarlosTsambou)
